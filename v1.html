@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crisis TouchPoint - Simulación de Crisis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .whatsapp-bubble {
+            max-width: 280px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin: 8px 0;
+            position: relative;
+            word-wrap: break-word;
+        }
+        
+        .whatsapp-sent {
+            background: #dcf8c6;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+            color: darkslategrey;
+        }
+        
+        .whatsapp-received {
+            background: #ffffff;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            color: #333333;
+        }
+        
+        .email-container {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+        
+        .notification-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .slide-enter {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .timer-critical {
+            animation: timerPulse 1s infinite;
+        }
+        
+        @keyframes timerPulse {
+            0%, 100% { background-color: #dc2626; }
+            50% { background-color: #ef4444; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    <div id="gameContainer" class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- Página de Introducción -->
+        <div id="intro" class="slide-enter">
+            <div class="text-center mb-8">
+                <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent">
+                    🚨 CRISIS TOUCHPOINT
+                </h1>
+                <p class="text-xl text-gray-300 mb-8">Simulación Interactiva de Manejo de Crisis</p>
+            </div>
+            
+            <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-8 border border-gray-700">
+                <h2 class="text-2xl font-semibold mb-6 text-center">Bienvenido al Escenario de Crisis</h2>
+                
+                <div class="space-y-4 mb-8">
+                    <p class="text-gray-300 leading-relaxed">
+                        Estás a punto de experimentar una simulación realista de manejo de crisis empresarial. 
+                        Como parte del equipo de TouchPoint, enfrentarás una serie de eventos inesperados que pondrán 
+                        a prueba tus habilidades de toma de decisiones bajo presión.
+                    </p>
+                    
+                    <div class="bg-yellow-900/30 border border-yellow-600 rounded-lg p-4">
+                        <h3 class="font-semibold text-yellow-400 mb-2">📋 Instrucciones:</h3>
+                        <ul class="text-sm text-yellow-200 space-y-1">
+                            <li>• Observa cada situación cuidadosamente</li>
+                            <li>• Toma notas de los eventos importantes</li>
+                            <li>• Al final tendrás 5 minutos para decidir tus acciones</li>
+                            <li>• Cada decisión puede tener consecuencias críticas</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-red-900/30 border border-red-600 rounded-lg p-4">
+                        <h3 class="font-semibold text-red-400 mb-2">⚠️ Contexto Inicial:</h3>
+                        <p class="text-sm text-red-200">
+                            Es jueves 11 de septiembre, 8:30 AM. El equipo se prepara para un día importante 
+                            con entregas de Finnosummit y un webinar de Business Republic. Sin embargo, 
+                            algo no está bien...
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button onclick="startSimulation()" 
+                            class="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 
+                                   px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 
+                                   transform hover:scale-105 shadow-lg">
+                        🚀 Iniciar Simulación
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Páginas de Crisis (1-8) -->
+        <div id="crisisPages" class="hidden">
+            <!-- Header con progreso -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h1 class="text-2xl font-bold">Crisis TouchPoint</h1>
+                    <div class="flex items-center space-x-4">
+                        <div id="timeDisplay" class="bg-gray-800 px-4 py-2 rounded-lg font-mono"></div>
+                        <div id="stepIndicator" class="text-sm text-gray-400"></div>
+                    </div>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div id="progressBar" class="bg-gradient-to-r from-red-500 to-orange-500 h-2 rounded-full transition-all duration-500"></div>
+                </div>
+            </div>
+
+            <!-- Contenido dinámico de cada paso -->
+            <div id="stepContent" class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 min-h-96">
+                <!-- El contenido se carga dinámicamente aquí -->
+            </div>
+
+            <!-- Controles de navegación -->
+            <div class="flex justify-between mt-6">
+                <button id="prevBtn" onclick="previousStep()" 
+                        class="bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    ← Anterior
+                </button>
+                <button id="nextBtn" onclick="nextStep()" 
+                        class="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 
+                               px-6 py-3 rounded-lg font-medium transition-all duration-300">
+                    Siguiente →
+                </button>
+            </div>
+        </div>
+
+        <!-- Página de Decisión (Timer) -->
+        <div id="decisionPage" class="hidden">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold mb-4 text-red-400">⏰ MOMENTO DE DECISIÓN</h1>
+                <div id="timerDisplay" class="text-6xl font-mono font-bold mb-4 timer-critical px-8 py-4 rounded-2xl">
+                    10:00
+                </div>
+                <p class="text-xl text-gray-300">Tiempo para tomar decisiones críticas</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700">
+                    <h2 class="text-xl font-semibold mb-4 text-yellow-400">📝 Resumen de la Crisis</h2>
+                    <div class="space-y-3 text-sm">
+                        <div class="bg-red-900/30 p-3 rounded-lg">
+                            <strong>Personas Desaparecidas:</strong> Carola, Caro y Misa no responden
+                        </div>
+                        <div class="bg-orange-900/30 p-3 rounded-lg">
+                            <strong>Amenazas Recibidas:</strong> Mensajes intimidantes a colaboradores
+                        </div>
+                        <div class="bg-yellow-900/30 p-3 rounded-lg">
+                            <strong>Paquete Sospechoso:</strong> Entregado en las oficinas
+                        </div>
+                        <div class="bg-purple-900/30 p-3 rounded-lg">
+                            <strong>Personas Indeseables:</strong> Buscando "Jamiltokers" en el edificio
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700">
+                    <h2 class="text-xl font-semibold mb-4 text-green-400">🎯 Tus Decisiones</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Acción Inmediata:</label>
+                            <select id="immediateAction" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2">
+                                <option value="">Selecciona una acción...</option>
+                                <option value="evacuate">Evacuar oficinas inmediatamente</option>
+                                <option value="police">Llamar a la policía</option>
+                                <option value="security">Contactar seguridad del edificio</option>
+                                <option value="continue">Continuar operaciones normalmente</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Comunicación con el equipo:</label>
+                            <select id="teamComm" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2">
+                                <option value="">Selecciona estrategia...</option>
+                                <option value="transparent">Comunicación transparente total</option>
+                                <option value="partial">Información parcial para evitar pánico</option>
+                                <option value="minimal">Solo información esencial</option>
+                                <option value="silence">Mantener silencio hasta tener más datos</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Manejo de clientes:</label>
+                            <select id="clientAction" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2">
+                                <option value="">Selecciona enfoque...</option>
+                                <option value="cancel">Cancelar todas las reuniones del día</option>
+                                <option value="postpone">Posponer reuniones críticas</option>
+                                <option value="remote">Mover todo a modalidad remota</option>
+                                <option value="normal">Mantener agenda normal</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Notas adicionales:</label>
+                            <textarea id="additionalNotes" 
+                                      class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 h-20 resize-none"
+                                      placeholder="Escribe cualquier acción adicional o consideración importante..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-8">
+                <button id="submitDecisions" onclick="submitDecisions()" 
+                        class="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 
+                               px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 
+                               transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                    ✅ Confirmar Decisiones
+                </button>
+            </div>
+        </div>
+
+        <!-- Página de Resultados -->
+        <div id="resultsPage" class="hidden">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold mb-4 bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">
+                    📊 ANÁLISIS DE DECISIONES
+                </h1>
+                <p class="text-xl text-gray-300">Evaluación de tu manejo de la crisis</p>
+            </div>
+
+            <div id="resultsContent" class="space-y-6">
+                <!-- Los resultados se generan dinámicamente -->
+            </div>
+
+            <div class="text-center mt-8">
+                <button onclick="restartSimulation()" 
+                        class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 
+                               px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 
+                               transform hover:scale-105 shadow-lg">
+                    🔄 Reiniciar Simulación
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        let timerInterval;
+        let timeRemaining = 300; // 10 minutos en segundos
+
+        const crisisSteps = [
+            {
+                time: "8:30 AM",
+                title: "Preocupación inicial por ausencia",
+                type: "whatsapp",
+                content: {
+                    messages: [
+                        { sender: "Arlette", message: "¿Alguien sabe dónde están Caro y Misa? No llegaron al estatus", sent: false },
+                        { sender: "Mariana", message: "Carola tampoco responde... esto es raro", sent: false },
+                        { sender: "Mariana", message: "Tenemos las entregas de Finnosummit y el Webinar de Business Republic hoy", sent: false },
+                        { sender: "Ricardo", message: "Ya les marqué a los tres, nadie contesta", sent: true }
+                    ]
+                }
+            },
+            {
+                time: "8:40 AM",
+                title: "Asignación de moderación de panel",
+                type: "whatsapp",
+                content: {
+                    messages: [
+                        { sender: "Mariana", message: "¿Quién va a moderar el Zoom para Xepelin? Era Carola", sent: false },
+                        { sender: "Arlette", message: "Moisés, ¿puedes hacerlo tú?", sent: false },
+                        { sender: "Moisés", message: "Claro, pero no he practicado...", sent: true },
+                        { sender: "Mariana", message: "No le digas nada a Xepelin, solo avisa del cambio de moderador", sent: false }
+                    ]
+                }
+            },
+            {
+                time: "8:50 AM",
+                title: "Preparación para el webinar",
+                type: "whatsapp",
+                content: {
+                    messages: [
+                        { sender: "Moisés", message: "En serio no he practicado nada, estoy nervioso", sent: true },
+                        { sender: "Mariana", message: "Tienes el guión y todo el material, la sala se abre en 10 minutos", sent: false },
+                        { sender: "Mariana", message: "Confío en ti, lo vas a hacer perfecto", sent: false },
+                        { sender: "Moisés", message: "Ok, vamos a esto 💪", sent: true }
+                    ]
+                }
+            },
+            {
+                time: "9:30 AM",
+                title: "Éxito del webinar y búsqueda de desaparecidos",
+                type: "whatsapp",
+                content: {
+                    messages: [
+                        { sender: "Mariana V.", message: "¡Todo salió perfecto! Aunque fue apenas... 😅", sent: false },
+                        { sender: "Mariana V.", message: "Parece que no hicieron falta los desaparecidos", sent: false },
+                        { sender: "Ricardo", message: "Carola está en Querétaro pero no responde desde ayer", sent: true },
+                        { sender: "Arlette", message: "¿Alguien tiene el contacto de la pareja de Misa?", sent: false }
+                    ]
+                }
+            },
+            {
+                time: "10:10 AM",
+                title: "Aviso de la administración del edificio",
+                type: "email",
+                content: {
+                    from: "Eva@circulodeideas.com",
+                    to: "Lista de distribución",
+                    subject: "Visitas de personas indeseables",
+                    body: "Buenos días,\n\nLes informamos que han llegado personas insistentes preguntando por 'Jamiltokers'. Se han mostrado agresivos con el personal de seguridad.\n\nSi alguien conoce a estas personas o sabe de qué se trata, favor de contactar a Melina inmediatamente.\n\nGracias,\nAdministración Zamora 33"
+                }
+            },
+            {
+                time: "10:20 AM",
+                title: "Paquete sospechoso y amenazas directas",
+                type: "mixed",
+                content: {
+                    package: "📦 PAQUETE SOSPECHOSO entregado a Gabo y Poncho - Sin remitente identificado",
+                    threats: [
+                        { 
+                            recipient: "Carlos", 
+                            message: "Tenemos invitados especiales para ustedes. Esperamos que no quieran que sufran las consecuencias.",
+                            number: "+52 55 XXXX-XXXX"
+                        },
+                        { 
+                            recipient: "Marianita", 
+                            message: "Sabemos que estás 'checaca' aunque trabajes desde casa. Ya sabes qué hacer.",
+                            number: "+52 55 YYYY-YYYY"
+                        }
+                    ]
+                }
+            },
+            {
+                time: "10:25 AM",
+                title: "Escalamiento de la situación",
+                type: "whatsapp",
+                content: {
+                    messages: [
+                        { sender: "Gabo", message: "¡¡¡URGENTE!!! Llegó un paquete raro sin remitente", sent: true },
+                        { sender: "Carlos", message: "A mí me llegó un mensaje amenazante", sent: true },
+                        { sender: "Mariana", message: "A mí también... esto ya no es coincidencia", sent: false },
+                        { sender: "Ricardo", message: "¿Alguien más recibió algo extraño?", sent: true }
+                    ]
+                }
+            },
+            {
+                time: "10:30 AM",
+                title: "Indicaciones de seguridad urgentes",
+                type: "whatsapp",
+                content: {
+                    messages: [
+                        { sender: "Coordinador Planta", message: "¡¡¡ATENCIÓN TODOS!!!", sent: false },
+                        { sender: "Coordinador Planta", message: "Confirmamos paquete sospechoso en las instalaciones", sent: false },
+                        { sender: "Coordinador Planta", message: "NO LO TOQUEN!!", sent: false },
+                        { sender: "Coordinador Planta", message: "NO contesten los mensajes!!!", sent: false },
+                        { sender: "Coordinador Planta", message: "Esperamos instrucciones de seguridad", sent: false }
+                    ]
+                }
+            },
+            {
+                time: "10:55 AM",
+                title: "Explosión y difusión en medios",
+                type: "explosion",
+                content: {
+                    explosion: "💥 El paquete explota. El humo es insoportable. Pero no hay heridos.",
+                    tweets: [
+                        {
+                            user: "Pablinho",
+                            handle: "@Pablinho",
+                            message: "🚨 EXPLOSIÓN en edificio Zamora 33. Evacuación masiva en curso. Humo visible desde varias cuadras. #AlertaCDMX"
+                        },
+                        {
+                            user: "Pamela Cerdeira",
+                            handle: "@PamCerdeira",
+                            message: "ÚLTIMA HORA: Explosión de bomba en zona empresarial. Fuentes confirman presencia de delegado de alto nivel en el área. Investigación en curso."
+                        }
+                    ],
+                    whatsapp: [
+                        { sender: "Rodrigo", message: "Mira lo que están repartiendo en la entrada", sent: true },
+                        { sender: "Rodrigo", message: "📄 ULTIMO AVISO - A todos los inquilinos de Zamora33", sent: true },
+                        { sender: "Rodrigo", message: "Tienen 24 horas para evacuar o enfrentar las consecuencias", sent: true }
+                    ],
+                    threat: {
+                        recipient: "Moi",
+                        message: "Sabemos de tu novio que trabaja en el reclusorio. Sería una lástima que algo le pasara por tu culpa.",
+                        number: "+52 55 ZZZZ-ZZZZ"
+                    }
+                }
+            },
+            {
+                time: "Inmediatamente",
+                title: "¿Qué hacer?",
+                type: "instructions",
+                content: {
+                    title: "ACCIONES INMEDIATAS REQUERIDAS",
+                    instructions: [
+                        "🏃‍♂️ Reunirse de inmediato - Todo el equipo debe congregarse en lugar seguro",
+                        "📞 Acciones clave a tomar - Contactar autoridades y activar protocolos de emergencia",
+                        "📋 Pasos a seguir sobre las acciones - Implementar plan de crisis y comunicación"
+                    ],
+                    urgency: "MÁXIMA PRIORIDAD - La seguridad del equipo está en riesgo inmediato"
+                }
+            }
+        ];
+
+        function startSimulation() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('crisisPages').classList.remove('hidden');
+            updateStepDisplay();
+        }
+
+        function updateStepDisplay() {
+            const step = crisisSteps[currentStep];
+            const progress = ((currentStep + 1) / crisisSteps.length) * 100;
+            
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('stepIndicator').textContent = `Paso ${currentStep + 1} de ${crisisSteps.length}`;
+            document.getElementById('timeDisplay').textContent = step.time;
+            
+            const content = document.getElementById('stepContent');
+            content.innerHTML = generateStepContent(step);
+            content.classList.add('slide-enter');
+            
+            // Actualizar botones
+            document.getElementById('prevBtn').disabled = currentStep === 0;
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentStep === crisisSteps.length - 1) {
+                nextBtn.textContent = 'Tomar Decisiones →';
+                nextBtn.onclick = startDecisionPhase;
+            } else {
+                nextBtn.textContent = 'Siguiente →';
+                nextBtn.onclick = nextStep;
+            }
+        }
+
+        function generateStepContent(step) {
+            let html = `<h2 class="text-2xl font-bold mb-4 text-red-400">${step.title}</h2>`;
+            html += `<div class="text-sm text-gray-400 mb-6">🕐 ${step.time}</div>`;
+
+            if (step.type === 'whatsapp') {
+                html += '<div class="bg-green-900/20 rounded-2xl p-4 border border-green-700">';
+                html += '<h3 class="text-lg font-semibold mb-4 text-green-400">💬 Chat Grupal TouchPoint</h3>';
+                html += '<div id="messagesContainer" class="space-y-2">';
+                html += '</div></div>';
+                
+                // Animar mensajes después de renderizar
+                setTimeout(() => animateMessages(step.content.messages), 100);
+                
+            } else if (step.type === 'email') {
+                html += '<div class="email-container opacity-0" id="emailContainer">';
+                html += '<h3 class="text-lg font-semibold mb-4 text-blue-400">📧 Correo Electrónico</h3>';
+                html += `<div class="mb-2 text-gray-800"><strong>De:</strong> ${step.content.from}</div>`;
+                html += `<div class="mb-2 text-gray-800"><strong>Para:</strong> ${step.content.to}</div>`;
+                html += `<div class="mb-4 text-gray-800"><strong>Asunto:</strong> ${step.content.subject}</div>`;
+                html += `<div class="bg-white text-gray-800 p-4 rounded border-l-4 border-red-500">`;
+                html += `<pre class="whitespace-pre-wrap font-sans">${step.content.body}</pre>`;
+                html += `</div></div>`;
+                
+                // Animar email
+                setTimeout(() => {
+                    const emailContainer = document.getElementById('emailContainer');
+                    if (emailContainer) {
+                        emailContainer.style.transition = 'opacity 0.8s ease-in';
+                        emailContainer.style.opacity = '1';
+                    }
+                }, 300);
+                
+            } else if (step.type === 'mixed') {
+                html += '<div class="space-y-6">';
+                
+                // Paquete sospechoso
+                html += '<div class="bg-red-900/30 border border-red-600 rounded-lg p-4 opacity-0" id="packageAlert">';
+                html += '<h3 class="text-lg font-semibold mb-2 text-red-400">📦 Alerta de Seguridad</h3>';
+                html += `<p class="text-red-200">${step.content.package}</p>`;
+                html += '</div>';
+                
+                // Amenazas
+                html += '<div class="bg-orange-900/30 border border-orange-600 rounded-lg p-4 opacity-0" id="threatsContainer">';
+                html += '<h3 class="text-lg font-semibold mb-4 text-orange-400">⚠️ Mensajes Amenazantes</h3>';
+                html += '<div id="threatsList">';
+                html += '</div></div></div>';
+                
+                // Animar elementos mixtos
+                setTimeout(() => animateMixedContent(step.content), 200);
+                
+            } else if (step.type === 'explosion') {
+                html += '<div class="space-y-6">';
+                
+                // Explosión
+                html += '<div class="bg-red-900/50 border-2 border-red-500 rounded-2xl p-6 text-center opacity-0" id="explosionAlert">';
+                html += '<h3 class="text-2xl font-bold mb-4 text-red-400">💥 EXPLOSIÓN</h3>';
+                html += `<p class="text-xl text-red-200">${step.content.explosion}</p>`;
+                html += '</div>';
+                
+                // Tweets
+                html += '<div class="bg-blue-900/30 border border-blue-600 rounded-lg p-4 opacity-0" id="tweetsContainer">';
+                html += '<h3 class="text-lg font-semibold mb-4 text-blue-400">🐦 Redes Sociales - Trending</h3>';
+                html += '<div id="tweetsList"></div>';
+                html += '</div>';
+                
+                // WhatsApp adicional
+                html += '<div class="bg-green-900/20 rounded-2xl p-4 border border-green-700 opacity-0" id="additionalWhatsapp">';
+                html += '<h3 class="text-lg font-semibold mb-4 text-green-400">💬 Mensajes Adicionales</h3>';
+                html += '<div id="additionalMessages"></div>';
+                html += '</div>';
+                
+                // Amenaza personal
+                html += '<div class="bg-purple-900/30 border border-purple-600 rounded-lg p-4 opacity-0" id="personalThreat">';
+                html += '<h3 class="text-lg font-semibold mb-4 text-purple-400">⚠️ Amenaza Personal</h3>';
+                html += '<div id="threatContent"></div>';
+                html += '</div>';
+                
+                html += '</div>';
+                
+                // Animar contenido de explosión
+                setTimeout(() => animateExplosionContent(step.content), 200);
+                
+            } else if (step.type === 'instructions') {
+                html += '<div class="bg-gradient-to-r from-orange-900/50 to-red-900/50 border-2 border-orange-500 rounded-2xl p-8 opacity-0" id="instructionsContainer">';
+                html += `<h3 class="text-3xl font-bold mb-6 text-center text-orange-400">${step.content.title}</h3>`;
+                
+                html += '<div class="space-y-4 mb-6">';
+                step.content.instructions.forEach(instruction => {
+                    html += `<div class="bg-orange-800/30 rounded-lg p-4 border-l-4 border-orange-400">`;
+                    html += `<p class="text-orange-100 font-medium">${instruction}</p>`;
+                    html += `</div>`;
+                });
+                html += '</div>';
+                
+                html += `<div class="bg-red-800 rounded-lg p-4 text-center">`;
+                html += `<p class="font-bold text-red-100 text-lg">${step.content.urgency}</p>`;
+                html += `</div></div>`;
+                
+                // Animar instrucciones
+                setTimeout(() => {
+                    const instructionsContainer = document.getElementById('instructionsContainer');
+                    if (instructionsContainer) {
+                        instructionsContainer.style.transition = 'all 1s ease-in';
+                        instructionsContainer.style.opacity = '1';
+                        instructionsContainer.style.transform = 'scale(1.02)';
+                        setTimeout(() => {
+                            instructionsContainer.style.transform = 'scale(1)';
+                        }, 300);
+                    }
+                }, 500);
+                
+            } else if (step.type === 'alert') {
+                html += '<div class="bg-red-900/50 border-2 border-red-500 rounded-2xl p-8 text-center opacity-0" id="alertContainer">';
+                html += `<h3 class="text-3xl font-bold mb-4 text-red-400">${step.content.alert}</h3>`;
+                html += `<p class="text-xl mb-6 text-red-200">${step.content.description}</p>`;
+                html += `<div class="bg-red-800 rounded-lg p-4">`;
+                html += `<p class="font-semibold text-red-100">${step.content.status}</p>`;
+                html += `</div></div>`;
+                
+                // Animar alerta
+                setTimeout(() => {
+                    const alertContainer = document.getElementById('alertContainer');
+                    if (alertContainer) {
+                        alertContainer.style.transition = 'all 0.8s ease-in';
+                        alertContainer.style.opacity = '1';
+                        alertContainer.style.transform = 'scale(1.02)';
+                        setTimeout(() => {
+                            alertContainer.style.transform = 'scale(1)';
+                        }, 200);
+                    }
+                }, 300);
+            }
+
+            return html;
+        }
+
+        function animateMessages(messages) {
+            const container = document.getElementById('messagesContainer');
+            if (!container) return;
+            
+            messages.forEach((msg, index) => {
+                setTimeout(() => {
+                    const bubbleClass = msg.sent ? 'whatsapp-sent' : 'whatsapp-received';
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = `flex ${msg.sent ? 'justify-end' : 'justify-start'} opacity-0`;
+                    messageDiv.style.transition = 'opacity 0.5s ease-in, transform 0.5s ease-in';
+                    messageDiv.style.transform = 'translateY(20px)';
+                    
+                    let bubbleContent = `<div class="whatsapp-bubble ${bubbleClass}">`;
+                    if (!msg.sent) bubbleContent += `<div class="text-xs font-semibold text-blue-600 mb-1">${msg.sender}</div>`;
+                    bubbleContent += `<div class="text-sm">${msg.message}</div></div>`;
+                    
+                    messageDiv.innerHTML = bubbleContent;
+                    container.appendChild(messageDiv);
+                    
+                    // Animar entrada
+                    setTimeout(() => {
+                        messageDiv.style.opacity = '1';
+                        messageDiv.style.transform = 'translateY(0)';
+                    }, 50);
+                    
+                    // Scroll suave hacia abajo
+                    setTimeout(() => {
+                        container.scrollTop = container.scrollHeight;
+                    }, 100);
+                    
+                }, index * 1200); // 1.2 segundos entre mensajes
+            });
+        }
+
+        function animateMixedContent(content) {
+            // Animar paquete primero
+            setTimeout(() => {
+                const packageAlert = document.getElementById('packageAlert');
+                if (packageAlert) {
+                    packageAlert.style.transition = 'opacity 0.6s ease-in';
+                    packageAlert.style.opacity = '1';
+                }
+            }, 300);
+            
+            // Animar contenedor de amenazas
+            setTimeout(() => {
+                const threatsContainer = document.getElementById('threatsContainer');
+                if (threatsContainer) {
+                    threatsContainer.style.transition = 'opacity 0.6s ease-in';
+                    threatsContainer.style.opacity = '1';
+                }
+                
+                // Animar cada amenaza individualmente
+                const threatsList = document.getElementById('threatsList');
+                if (threatsList) {
+                    content.threats.forEach((threat, index) => {
+                        setTimeout(() => {
+                            const threatDiv = document.createElement('div');
+                            threatDiv.className = 'bg-gray-800 rounded-lg p-3 mb-3 opacity-0';
+                            threatDiv.style.transition = 'opacity 0.5s ease-in, transform 0.5s ease-in';
+                            threatDiv.style.transform = 'translateX(-20px)';
+                            
+                            threatDiv.innerHTML = `
+                                <div class="text-sm text-gray-400 mb-1">Para: ${threat.recipient} | De: ${threat.number}</div>
+                                <div class="text-orange-200">"${threat.message}"</div>
+                            `;
+                            
+                            threatsList.appendChild(threatDiv);
+                            
+                            setTimeout(() => {
+                                threatDiv.style.opacity = '1';
+                                threatDiv.style.transform = 'translateX(0)';
+                            }, 50);
+                            
+                        }, index * 800);
+                    });
+                }
+            }, 1000);
+        }
+
+        function animateExplosionContent(content) {
+            // 1. Animar explosión primero
+            setTimeout(() => {
+                const explosionAlert = document.getElementById('explosionAlert');
+                if (explosionAlert) {
+                    explosionAlert.style.transition = 'all 0.8s ease-in';
+                    explosionAlert.style.opacity = '1';
+                    explosionAlert.style.transform = 'scale(1.05)';
+                    setTimeout(() => {
+                        explosionAlert.style.transform = 'scale(1)';
+                    }, 300);
+                }
+            }, 500);
+
+            // 2. Animar tweets
+            setTimeout(() => {
+                const tweetsContainer = document.getElementById('tweetsContainer');
+                if (tweetsContainer) {
+                    tweetsContainer.style.transition = 'opacity 0.6s ease-in';
+                    tweetsContainer.style.opacity = '1';
+                }
+
+                const tweetsList = document.getElementById('tweetsList');
+                if (tweetsList) {
+                    content.tweets.forEach((tweet, index) => {
+                        setTimeout(() => {
+                            const tweetDiv = document.createElement('div');
+                            tweetDiv.className = 'bg-blue-800/50 rounded-lg p-4 mb-3 border-l-4 border-blue-400 opacity-0';
+                            tweetDiv.style.transition = 'opacity 0.5s ease-in, transform 0.5s ease-in';
+                            tweetDiv.style.transform = 'translateY(20px)';
+                            
+                            tweetDiv.innerHTML = `
+                                <div class="flex items-center mb-2">
+                                    <div class="font-semibold text-blue-300">${tweet.user}</div>
+                                    <div class="text-blue-400 ml-2">${tweet.handle}</div>
+                                </div>
+                                <div class="text-blue-100">${tweet.message}</div>
+                            `;
+                            
+                            tweetsList.appendChild(tweetDiv);
+                            
+                            setTimeout(() => {
+                                tweetDiv.style.opacity = '1';
+                                tweetDiv.style.transform = 'translateY(0)';
+                            }, 50);
+                            
+                        }, index * 1000);
+                    });
+                }
+            }, 1500);
+
+            // 3. Animar WhatsApp adicional
+            setTimeout(() => {
+                const additionalWhatsapp = document.getElementById('additionalWhatsapp');
+                if (additionalWhatsapp) {
+                    additionalWhatsapp.style.transition = 'opacity 0.6s ease-in';
+                    additionalWhatsapp.style.opacity = '1';
+                }
+
+                const additionalMessages = document.getElementById('additionalMessages');
+                if (additionalMessages) {
+                    content.whatsapp.forEach((msg, index) => {
+                        setTimeout(() => {
+                            const messageDiv = document.createElement('div');
+                            messageDiv.className = 'flex justify-end opacity-0';
+                            messageDiv.style.transition = 'opacity 0.5s ease-in, transform 0.5s ease-in';
+                            messageDiv.style.transform = 'translateX(20px)';
+                            
+                            messageDiv.innerHTML = `
+                                <div class="whatsapp-bubble whatsapp-sent">
+                                    <div class="text-xs font-semibold text-blue-600 mb-1">${msg.sender}</div>
+                                    <div class="text-sm">${msg.message}</div>
+                                </div>
+                            `;
+                            
+                            additionalMessages.appendChild(messageDiv);
+                            
+                            setTimeout(() => {
+                                messageDiv.style.opacity = '1';
+                                messageDiv.style.transform = 'translateX(0)';
+                            }, 50);
+                            
+                        }, index * 800);
+                    });
+                }
+            }, 3000);
+
+            // 4. Animar amenaza personal
+            setTimeout(() => {
+                const personalThreat = document.getElementById('personalThreat');
+                if (personalThreat) {
+                    personalThreat.style.transition = 'opacity 0.8s ease-in';
+                    personalThreat.style.opacity = '1';
+                }
+
+                const threatContent = document.getElementById('threatContent');
+                if (threatContent) {
+                    threatContent.innerHTML = `
+                        <div class="bg-purple-800/50 rounded-lg p-4 border-l-4 border-purple-400">
+                            <div class="text-sm text-purple-300 mb-2">Para: ${content.threat.recipient} | De: ${content.threat.number}</div>
+                            <div class="text-purple-100 font-medium">"${content.threat.message}"</div>
+                        </div>
+                    `;
+                }
+            }, 4500);
+        }
+
+        function nextStep() {
+            if (currentStep < crisisSteps.length - 1) {
+                currentStep++;
+                updateStepDisplay();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateStepDisplay();
+            }
+        }
+
+        function startDecisionPhase() {
+            document.getElementById('crisisPages').classList.add('hidden');
+            document.getElementById('decisionPage').classList.remove('hidden');
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                const display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                document.getElementById('timerDisplay').textContent = display;
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitDecisions();
+                }
+                
+                // Cambiar color cuando quedan menos de 2 minutos
+                if (timeRemaining <= 120) {
+                    document.getElementById('timerDisplay').classList.add('timer-critical');
+                }
+            }, 1000);
+        }
+
+        function submitDecisions() {
+            clearInterval(timerInterval);
+            
+            const decisions = {
+                immediateAction: document.getElementById('immediateAction').value,
+                teamComm: document.getElementById('teamComm').value,
+                clientAction: document.getElementById('clientAction').value,
+                additionalNotes: document.getElementById('additionalNotes').value,
+                timeUsed: 600 - timeRemaining
+            };
+            
+            document.getElementById('decisionPage').classList.add('hidden');
+            document.getElementById('resultsPage').classList.remove('hidden');
+            
+            generateResults(decisions);
+        }
+
+        function generateResults(decisions) {
+            const resultsContent = document.getElementById('resultsContent');
+            let html = '';
+            let score = 0;
+            let maxScore = 100;
+
+            // Evaluar decisión inmediata
+            html += '<div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700">';
+            html += '<h2 class="text-xl font-semibold mb-4 text-blue-400">🚨 Acción Inmediata</h2>';
+            
+            switch(decisions.immediateAction) {
+                case 'evacuate':
+                    score += 30;
+                    html += '<div class="bg-green-900/30 border border-green-600 rounded-lg p-4">';
+                    html += '<p class="text-green-200"><strong>Excelente decisión (+30 pts)</strong><br>Evacuar las oficinas es la respuesta más segura ante múltiples amenazas y un paquete sospechoso.</p>';
+                    html += '</div>';
+                    break;
+                case 'police':
+                    score += 25;
+                    html += '<div class="bg-green-900/30 border border-green-600 rounded-lg p-4">';
+                    html += '<p class="text-green-200"><strong>Muy buena decisión (+25 pts)</strong><br>Contactar a las autoridades es apropiado, aunque evacuar debería ser prioritario.</p>';
+                    html += '</div>';
+                    break;
+                case 'security':
+                    score += 15;
+                    html += '<div class="bg-yellow-900/30 border border-yellow-600 rounded-lg p-4">';
+                    html += '<p class="text-yellow-200"><strong>Decisión moderada (+15 pts)</strong><br>Contactar seguridad es útil, pero la situación requiere medidas más drásticas.</p>';
+                    html += '</div>';
+                    break;
+                case 'continue':
+                    score += 0;
+                    html += '<div class="bg-red-900/30 border border-red-600 rounded-lg p-4">';
+                    html += '<p class="text-red-200"><strong>Decisión riesgosa (0 pts)</strong><br>Continuar normalmente pone en peligro al equipo ante amenazas evidentes.</p>';
+                    html += '</div>';
+                    break;
+                default:
+                    html += '<div class="bg-gray-700 rounded-lg p-4"><p class="text-gray-300">No se seleccionó ninguna acción inmediata.</p></div>';
+            }
+            html += '</div>';
+
+            // Evaluar comunicación
+            html += '<div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700">';
+            html += '<h2 class="text-xl font-semibold mb-4 text-purple-400">💬 Comunicación con el Equipo</h2>';
+            
+            switch(decisions.teamComm) {
+                case 'transparent':
+                    score += 25;
+                    html += '<div class="bg-green-900/30 border border-green-600 rounded-lg p-4">';
+                    html += '<p class="text-green-200"><strong>Excelente enfoque (+25 pts)</strong><br>La transparencia genera confianza y permite que todos tomen decisiones informadas.</p>';
+                    html += '</div>';
+                    break;
+                case 'partial':
+                    score += 20;
+                    html += '<div class="bg-green-900/30 border border-green-600 rounded-lg p-4">';
+                    html += '<p class="text-green-200"><strong>Buen balance (+20 pts)</strong><br>Proporcionar información esencial sin generar pánico es una estrategia sólida.</p>';
+                    html += '</div>';
+                    break;
+                case 'minimal':
+                    score += 10;
+                    html += '<div class="bg-yellow-900/30 border border-yellow-600 rounded-lg p-4">';
+                    html += '<p class="text-yellow-200"><strong>Enfoque conservador (+10 pts)</strong><br>Puede funcionar a corto plazo, pero el equipo necesita información para protegerse.</p>';
+                    html += '</div>';
+                    break;
+                case 'silence':
+                    score += 5;
+                    html += '<div class="bg-red-900/30 border border-red-600 rounded-lg p-4">';
+                    html += '<p class="text-red-200"><strong>Riesgoso (+5 pts)</strong><br>El silencio puede poner al equipo en peligro al no conocer las amenazas.</p>';
+                    html += '</div>';
+                    break;
+                default:
+                    html += '<div class="bg-gray-700 rounded-lg p-4"><p class="text-gray-300">No se definió estrategia de comunicación.</p></div>';
+            }
+            html += '</div>';
+
+            // Evaluar manejo de clientes
+            html += '<div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700">';
+            html += '<h2 class="text-xl font-semibold mb-4 text-orange-400">🤝 Manejo de Clientes</h2>';
+            
+            switch(decisions.clientAction) {
+                case 'cancel':
+                    score += 20;
+                    html += '<div class="bg-green-900/30 border border-green-600 rounded-lg p-4">';
+                    html += '<p class="text-green-200"><strong>Decisión prudente (+20 pts)</strong><br>La seguridad del equipo debe ser prioritaria sobre las reuniones comerciales.</p>';
+                    html += '</div>';
+                    break;
+                case 'postpone':
+                    score += 15;
+                    html += '<div class="bg-yellow-900/30 border border-yellow-600 rounded-lg p-4">';
+                    html += '<p class="text-yellow-200"><strong>Enfoque balanceado (+15 pts)</strong><br>Posponer reuniones críticas es razonable, pero considera la seguridad de todo el equipo.</p>';
+                    html += '</div>';
+                    break;
+                case 'remote':
+                    score += 25;
+                    html += '<div class="bg-green-900/30 border border-green-600 rounded-lg p-4">';
+                    html += '<p class="text-green-200"><strong>Excelente adaptación (+25 pts)</strong><br>Mover a modalidad remota protege al equipo mientras mantiene operaciones críticas.</p>';
+                    html += '</div>';
+                    break;
+                case 'normal':
+                    score += 0;
+                    html += '<div class="bg-red-900/30 border border-red-600 rounded-lg p-4">';
+                    html += '<p class="text-red-200"><strong>Muy riesgoso (0 pts)</strong><br>Mantener agenda normal ignora las amenazas evidentes contra el equipo.</p>';
+                    html += '</div>';
+                    break;
+                default:
+                    html += '<div class="bg-gray-700 rounded-lg p-4"><p class="text-gray-300">No se definió estrategia para clientes.</p></div>';
+            }
+            html += '</div>';
+
+            // Tiempo utilizado
+            const timeUsed = Math.floor((600 - timeRemaining) / 60);
+            const timeBonus = timeRemaining > 0 ? Math.min(20, Math.floor(timeRemaining / 30)) : 0;
+            score += timeBonus;
+
+            html += '<div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700">';
+            html += '<h2 class="text-xl font-semibold mb-4 text-cyan-400">⏱️ Gestión del Tiempo</h2>';
+            html += `<p class="text-cyan-200">Tiempo utilizado: ${timeUsed} minutos y ${(600 - timeRemaining) % 60} segundos</p>`;
+            if (timeBonus > 0) {
+                html += `<p class="text-green-400">Bonus por eficiencia: +${timeBonus} pts</p>`;
+            }
+            html += '</div>';
+
+            // Notas adicionales
+            if (decisions.additionalNotes.trim()) {
+                html += '<div class="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700">';
+                html += '<h2 class="text-xl font-semibold mb-4 text-pink-400">📝 Consideraciones Adicionales</h2>';
+                html += `<div class="bg-gray-700 rounded-lg p-4"><p class="text-gray-200">"${decisions.additionalNotes}"</p></div>`;
+                html += '<p class="text-pink-300 mt-2">Excelente que hayas considerado acciones adicionales. Esto demuestra pensamiento estratégico.</p>';
+                score += 10;
+                html += '</div>';
+            }
+
+            // Puntuación final
+            html += '<div class="bg-gradient-to-r from-purple-900/50 to-blue-900/50 rounded-2xl p-8 border border-purple-500 text-center">';
+            html += '<h2 class="text-3xl font-bold mb-4">🏆 Puntuación Final</h2>';
+            html += `<div class="text-6xl font-bold mb-4 ${score >= 80 ? 'text-green-400' : score >= 60 ? 'text-yellow-400' : 'text-red-400'}">${score}/100</div>`;
+            
+            if (score >= 80) {
+                html += '<p class="text-2xl text-green-400 font-semibold">¡Excelente Manejo de Crisis!</p>';
+                html += '<p class="text-green-200 mt-2">Demostraste liderazgo excepcional bajo presión y tomaste decisiones que priorizan la seguridad del equipo.</p>';
+            } else if (score >= 60) {
+                html += '<p class="text-2xl text-yellow-400 font-semibold">Buen Manejo de Crisis</p>';
+                html += '<p class="text-yellow-200 mt-2">Tomaste decisiones sólidas, aunque hay áreas de mejora en la gestión de crisis.</p>';
+            } else {
+                html += '<p class="text-2xl text-red-400 font-semibold">Manejo de Crisis Mejorable</p>';
+                html += '<p class="text-red-200 mt-2">Las decisiones tomadas podrían haber puesto en riesgo al equipo. Considera priorizar la seguridad en futuras crisis.</p>';
+            }
+            html += '</div>';
+
+            resultsContent.innerHTML = html;
+        }
+
+        function restartSimulation() {
+            currentStep = 0;
+            timeRemaining = 600;
+            clearInterval(timerInterval);
+            
+            document.getElementById('resultsPage').classList.add('hidden');
+            document.getElementById('intro').classList.remove('hidden');
+            
+            // Limpiar formularios
+            document.getElementById('immediateAction').value = '';
+            document.getElementById('teamComm').value = '';
+            document.getElementById('clientAction').value = '';
+            document.getElementById('additionalNotes').value = '';
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            // La simulación comienza en la página de introducción
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9715528d661a8483',t:'MTc1NTU2MTEyMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

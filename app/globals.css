@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --foreground-rgb: 255, 255, 255;
+  --background-start-rgb: 15, 23, 42;
+  --background-end-rgb: 88, 28, 135;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+    to bottom right,
+    rgb(var(--background-start-rgb)),
+    rgb(var(--background-end-rgb))
+  );
+  min-height: 100vh;
+}
+
+@layer components {
+  .whatsapp-sent {
+    @apply bg-green-100 ml-auto rounded-br-sm text-gray-800;
+  }
+
+  .whatsapp-received {
+    @apply bg-white mr-auto rounded-bl-sm shadow-sm text-gray-800;
+  }
+
+  .notification-badge {
+    @apply animate-pulse;
+  }
+
+  .timer-critical {
+    @apply animate-[pulse_1s_infinite] bg-red-600;
+  }
+}
